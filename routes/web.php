@@ -6,19 +6,20 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SessionController::class, 'index'])->name('login');
 Route::post('/sesi/login', [SessionController::class, 'login'])->name('login.proses');
-
+Route::post('/sesi/login-tanpa-pengamanan', [SessionController::class, 'loginTanpaPengamanan'])
+    ->name('login.tanpa.pengamanan');
 Route::get('/admin/file/view/{id}', [AdminController::class, 'viewFile'])
     ->name('admin.file.view');
-  Route::get('/onlyoffice/file/{id}', [AdminController::class, 'onlyOfficeFile'])->name('onlyoffice.file');;
+Route::get('/onlyoffice/file/{id}', [AdminController::class, 'onlyOfficeFile'])->name('onlyoffice.file');;
 Route::get('/Dashboard-Teknisi', [AdminController::class, 'teknisidasbord1'])->name('user.dashboard');
 Route::post('/logout', [SessionController::class, 'logout'])->name('logout');
- Route::get('/adminku/file/{id}/download', [AdminController::class, 'downloadFile1'])
-     ->name('admin.file.download1');
-     Route::get('/excel-preview/{id}', [AdminController::class, 'previewExcelAsPdf']);
+Route::get('/adminku/file/{id}/download', [AdminController::class, 'downloadFile1'])
+    ->name('admin.file.download1');
+Route::get('/excel-preview/{id}', [AdminController::class, 'previewExcelAsPdf']);
 Route::post('/onlyoffice/callback/{id}', [AdminController::class, 'callback'])
     ->name('onlyoffice.callback');
-    Route::get('/admin/editor/{id}', [AdminController::class, 'editorPage'])->name('admin.editor.page');
-    Route::get('/onlyoffice/file/{id}', [AdminController::class, 'onlyOfficeFile'])->name('onlyoffice.file');
+Route::get('/admin/editor/{id}', [AdminController::class, 'editorPage'])->name('admin.editor.page');
+Route::get('/onlyoffice/file/{id}', [AdminController::class, 'onlyOfficeFile'])->name('onlyoffice.file');
 
 Route::get('/admin/zip/{id}/content', [AdminController::class, 'getZipContent']);
 
@@ -26,19 +27,16 @@ Route::get('/admin/zip/{id}/content', [AdminController::class, 'getZipContent'])
 Route::get('/admin/zip/{id}/extract', [AdminController::class, 'extractZipItem']);
 Route::post('/admin/get-token', [AdminController::class, 'generateOnlyOfficeToken'])->name('admin.get-token');
 Route::middleware(['auth'])->group(function () {
-Route::post('/send-otp', [SessionController::class, 'sendOTP'])->name('admin.sendOTP');
-
-    // 2. Route untuk memproses update Email/Password
+    Route::post('/send-otp', [SessionController::class, 'sendOTP'])->name('admin.sendOTP');
     Route::post('/update-account', [SessionController::class, 'updateAccount'])->name('admin.updateAccount');
-
-Route::get('/subfolder/dokumentasi/teknis',[AdminController::class, 'folder'])->name('user.folder');
+    Route::get('/subfolder/dokumentasi/teknis', [AdminController::class, 'folder'])->name('user.folder');
 
     Route::get('/folder/{id}', [AdminController::class, 'show'])
         ->name('user.show');
 
-        Route::get('/admin/file/{id}/download', [AdminController::class, 'downloadFile'])
-     ->name('admin.file.download');
-       
+    Route::get('/admin/file/{id}/download', [AdminController::class, 'downloadFile'])
+        ->name('admin.file.download');
+
     Route::get('/dokumentasiteknisi', [AdminController::class, 'folder'])->name('dashboardnya');
     // Route::get('/dokumentasi-teknis', [AdminController::class, 'folder'])
     //     ->name('user.folder');
@@ -101,7 +99,4 @@ Route::get('/subfolder/dokumentasi/teknis',[AdminController::class, 'folder'])->
 
     Route::get('admin/arsip-link', [AdminController::class, 'arsipLink'])
         ->name('admin.arsiplink');
-
-      
-
 });

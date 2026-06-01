@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -124,4 +125,19 @@ public function updateAccount(Request $request)
     return redirect()->back()->with('success', 'Data berhasil diperbarui');
 }
 
+public function loginTanpaPengamanan(Request $request)
+{
+
+    $user = User::first();
+
+    if (!$user) {
+        return back()->with('error', 'Belum ada user di database.');
+    }
+
+    Auth::login($user);
+
+    $request->session()->regenerate();
+
+    return redirect('/Dashboard-Teknisi');
+}
 }

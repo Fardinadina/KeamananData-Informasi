@@ -17,7 +17,7 @@ class AkunSeeder extends Seeder
         User::create([
             'name'     => 'Teknisi',
             'email'    => 'rahmadiempatenam@gmail.com',
-            'password' => Hash::make('admin123'), 
+            'password' => Hash::make("12345678")
         ]);
     }
 }

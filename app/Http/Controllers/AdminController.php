@@ -17,7 +17,7 @@ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Reader\Csv;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Imagick;
-use Firebase\JWT\Key; // Tambahkan ini juga untuk jaga-jaga versi baru
+use Firebase\JWT\Key; 
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 
@@ -296,87 +296,59 @@ class AdminController extends Controller
     // ==========================================
     // 4. MANAJEMEN FILE (UPLOAD & CRUD)
     // ==========================================
-    public function simpanfile(Request $request, $id)
-    {
-        set_time_limit(0);
+function simpanfile(Request $request, $id)
+{
+    $request->validate([
+        'files'   => 'required',
+        'files.*' => 'required|max:102400',
+    ], [
+        'files.required' => 'Pilih file terlebih dahulu.',
+        'files.*.max'    => 'Ada file yang melebihi batas 100MB.',
+    ]);
 
-        $request->validate([
-            'files'   => 'required',
-            'files.*' => 'required|max:102400', // 100MB
-        ], [
-            'files.required' => 'Pilih file terlebih dahulu.',
-            'files.*.max'    => 'Ada file yang melebihi batas 100MB.',
-        ]);
+    $allowedExtensions = [
+        'pdf', 'doc', 'docx',
+        'xls', 'xlsx',
+        'ppt', 'pptx',
+        'jpg', 'jpeg', 'png',
+        'zip', 'rar'
+    ];
 
-        try {
+    try {
+        foreach ($request->file('files') as $upload) {
+            $ext = strtolower($upload->getClientOriginalExtension());
 
-            foreach ($request->file('files') as $upload) {
-
-                $ext = strtolower($upload->getClientOriginalExtension());
-                $originalName = pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME);
-
-                $timestamp = time();
-                $folderPath = 'uploads';
-
-                // ======================
-                // KHUSUS HEIC
-                // ======================
-                if ($ext === 'heic') {
-
-                    $newName = $timestamp . '_' . $originalName . '.jpg';
-
-                    $imagick = new Imagick();
-                    $imagick->readImage($upload->getPathname());
-                    $imagick->setImageFormat('jpg');
-
-                    // simpan ke drive H
-                    $fullPath = Storage::disk('drive_h')->path($folderPath . '/' . $newName);
-                    $imagick->writeImage($fullPath);
-
-                    $imagick->clear();
-                    $imagick->destroy();
-
-                    File::create([
-                        'folder_id' => $id,
-                        'nama_file' => $newName,
-                        'path_file' => 'H:/teknisi/' . $folderPath . '/' . $newName,
-                        'tipe_file' => 'jpg'
-                    ]);
-                }
-
-                // ======================
-                // FILE NORMAL
-                // ======================
-                else {
-
-                    $fileName = $timestamp . '_' . $upload->getClientOriginalName();
-
-                    $path = Storage::disk('drive_h')
-                        ->putFileAs($folderPath, $upload, $fileName);
-
-                    File::create([
-                        'folder_id' => $id,
-                        'nama_file' => $fileName,
-                        'path_file' => 'H:/teknisi/' . $path,
-                        'tipe_file' => $ext
-                    ]);
-                }
+            if (!in_array($ext, $allowedExtensions)) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Format file .' . $ext . ' tidak diizinkan.'
+                ], 422);
             }
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Upload berhasil'
+            $fileName = time() . '_' . $upload->getClientOriginalName();
+
+            File::create([
+                'folder_id' => $id,
+                'nama_file' => $fileName,
+                'path_file' => 'database_only/' . $fileName,
+                'tipe_file' => $ext,
             ]);
-        } catch (\Exception $e) {
-
-            \Log::error("Gagal simpan file: " . $e->getMessage());
-
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Gagal upload: ' . $e->getMessage()
-            ], 500);
         }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Data file berhasil disimpan ke database.'
+        ], 200);
+
+    } catch (\Exception $e) {
+        \Log::error("Gagal simpan data file: " . $e->getMessage());
+
+        return response()->json([
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ], 500);
     }
+}
     public function renameFile(Request $request, $id)
     {
         $request->validate(['nama' => 'required']);
@@ -746,8 +718,6 @@ class AdminController extends Controller
             default => 'word',
         };
 
-        // 4. Susun Config OnlyOffice
-        // RAHASIA HARUS SAMA DENGAN SERVER ONLYOFFICE
         $secret = config('onlyoffice.jwt_secret');
 
         $config = [
